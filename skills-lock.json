@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "react-vite-best-practices": {
+      "commit": "55c959869535155ec62ea80f367ce2b54ca1335a",
+      "computedHash": "c452fd7498ded38341d415abc984982d554a6202650f53107361e6ab8451f233",
+      "skillPath": "skills/react-vite-best-practices/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
