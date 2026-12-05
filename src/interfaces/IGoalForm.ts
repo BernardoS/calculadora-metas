@@ -1,10 +1,10 @@
 export interface IGoalFormValuesFirstStep {
-    initialQuantity: number;
+    initialQuantity: string;
     initialDate: string;
-    growthRate?: number;
+    growthRate: number;
 }
 
 export interface IGoalFormValuesSecondStep {
-    finalQuantity: number;
+    finalQuantity: string;
     finalDate: string;
 }
