@@ -3,6 +3,8 @@ import Home from "../pages/Home";
 import GoalInfo from "../pages/GoalInfo";
 import GoalPlan from "../pages/GoalPlan";
 import { GoalProvider } from "../contexts/GoalContext";
+import Blog from "../pages/Blog";
+import { BlogArticleRoute } from "../pages/BlogArticle";
 
 
 const MainRouter = () => {
@@ -13,6 +15,8 @@ const MainRouter = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/info" element={<GoalInfo />} />
                     <Route path="/resultados" element={<GoalPlan />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/blog/:slug" element={<BlogArticleRoute />} />
                 </Routes>
             </GoalProvider>
 

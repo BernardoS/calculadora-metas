@@ -21,6 +21,7 @@ const Header = () => {
                     <NavBar>
                         <NavItem to="/">Home</NavItem>
                         <NavItem to="/info">Calculadora</NavItem>
+                        <NavItem to="/blog">Blog</NavItem>
                     </NavBar>
                 </DesktopContent>
 
@@ -53,6 +54,9 @@ const Header = () => {
                                 <DrawerOption onClick={() => setOpen(false)} to="/info">
                                     <img src={CalculatorIcon} alt="Ícone da calculadora" />
                                     Calculadora
+                                </DrawerOption>
+                                <DrawerOption onClick={() => setOpen(false)} to="/blog">
+                                    Blog
                                 </DrawerOption>
                             </DrawerOptions>
                         </DrawerContent>
