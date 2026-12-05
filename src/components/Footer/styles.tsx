@@ -33,7 +33,7 @@ export const InfoSection = styled.section`
     h3{
         font-size: 24px;
         margin: unset;
-        margin-bottom: 32px;
+        margin-bottom: 16px;
     }
     p{
         font-size: 16px;
