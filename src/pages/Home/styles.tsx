@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
-import PlanningDoodle from "../../assets/images/planning-doodle-light.png";
+import MainBannerImage from "../../assets/images/new/main-banner-image.webp";
 import { device } from "../../utils/layoutBreakpoints";
 
 
@@ -24,7 +24,7 @@ export const HomeContent = styled.div`
 
 export const Banner = styled.div`
     display: flex;
-    background-color: var(--bg-default);
+    background-color: #fff;
     border: 2px solid var(--border-default);
     border-radius: 8px;
     padding: 32px 80px;
@@ -148,7 +148,7 @@ export const BannerActionLink = styled(Link)`
 `;
 
 export const BannerImageSection = styled.section`
-    background-image:url(${PlanningDoodle});
+    background-image:url(${MainBannerImage});
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -237,7 +237,7 @@ export const ExplanationCard = styled.div`
 export const CardImageContainer = styled.div`
     width: 80%;
     aspect-ratio: 1;
-    background-color: var(--card-image-bg);
+    background-color: #fff;
     box-sizing: border-box;
     box-shadow: 5px 5px 0px -2px rgba(26,26,26,1);
     -webkit-box-shadow: 5px 5px 0px -2px rgba(26,26,26,1);
@@ -247,6 +247,13 @@ export const CardImageContainer = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
+
+    img {
+        width: 88%;
+        height: 88%;
+        object-fit: contain;
+        border-radius: 50%;
+    }
 
     &:hover{
         animation: shake-card 0.5s ease-in-out alternate;
@@ -271,5 +278,91 @@ export const CardTitleSection = styled.section`
     p{
         font-size: 14px;
         font-weight: 500;
+    }
+`;
+
+export const BlogHomeSection = styled.section`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 48px;
+`;
+
+export const BlogHomeTitle = styled.h2`
+    margin: 0 0 28px;
+    color: var(--main-title);
+    font-size: 32px;
+    text-align: center;
+`;
+
+export const BlogHomeGrid = styled.div`
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 24px;
+    justify-content: center;
+`;
+
+export const BlogHomeCard = styled.article`
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 340px;
+    overflow: hidden;
+    background-color: #fff;
+    border: 2px solid var(--border-default);
+    border-radius: 8px;
+    box-shadow: 8px 8px 0px -2px rgba(26, 26, 26, 1);
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: contain;
+        border-bottom: 2px solid var(--border-default);
+    }
+`;
+
+export const BlogHomeCardBody = styled.div`
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+
+    h3 {
+        margin: 0 0 12px;
+        color: var(--main-title);
+        font-size: 1.25rem;
+        line-height: 1.35;
+    }
+
+    p {
+        flex: 1;
+        margin: 0 0 24px;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+`;
+
+export const BlogHomeLink = styled(Link)`
+    display: inline-flex;
+    padding: 12px 20px;
+    background-color: var(--main-color);
+    border: 2px solid var(--border-default);
+    border-radius: 8px;
+    box-shadow: 4px 4px 0px -1px rgba(26, 26, 26, 1);
+    color: var(--txt-light);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--main-color-darker);
+    }
+
+    &.all-posts-link {
+        margin-top: 28px;
     }
 `;

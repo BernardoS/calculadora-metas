@@ -1,75 +1,73 @@
-import {
-    ErrorMessage,
-    Formik,
-} from "formik";
+import { ErrorMessage, Formik } from "formik";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Footer from "../../components/Footer";
 import Header from "../../components/Header";
+import CurrencyField from "../../components/CurrencyField";
+import GoalSteps from "../../components/GoalSteps";
+import NoteIcon from "../../assets/icons/note-edit.svg";
+import RightIcon from "../../assets/icons/right.svg";
+import LeftIcon from "../../assets/icons/left-blue.svg";
+import IGoal from "../../interfaces/IGoal";
+import { IGoalFormValuesFirstStep, IGoalFormValuesSecondStep } from "../../interfaces/IGoalForm";
+import { firstStepValidationSchema, createSecondStepValidationSchema } from "../../validators/GoalForm";
+import { parseBrazilianCurrency } from "../../utils/brazilianCurrency";
+import { getCurrentMonth } from "../../utils/currentMonth.js";
+import Goal from "../../models/Goal";
+import { useGoal } from "../../contexts/GoalContext";
 import {
     ErrorText,
     FormContainer,
     GoalForm,
     GoalFormBody,
     GoalFormButton,
-    GoalFormDivider,
     GoalFormField,
     GoalFormFieldSet,
     GoalFormFooter,
     GoalFormSecondaryButton,
     GoalInfoContainer,
     GoalInfoContent,
-    InfoBox
+    InfoBox,
 } from "./style";
-import NoteIcon from "../../assets/icons/note-edit.svg";
-import RightIcon from "../../assets/icons/right.svg";
-import LeftIcon from "../../assets/icons/left-blue.svg";
-import { ChangeEvent, useState } from "react";
-import moment from "moment";
-import IGoal from "../../interfaces/IGoal";
-import { IGoalFormValuesFirstStep, IGoalFormValuesSecondStep } from "../../interfaces/IGoalForm";
-import { firstStepValidationSchema, secondStepValidationSchema } from "../../validators/GoalForm";
-import GoalSteps from "../../components/GoalSteps";
-import { useNavigate } from "react-router-dom";
-import Goal from "../../models/Goal";
-import { useGoal } from "../../contexts/GoalContext";
-
-
 
 const GoalInfo = () => {
-
-    const [currentStep, setCurrentStep] = useState<number>(1);
+    const [currentStep, setCurrentStep] = useState(1);
     const [goal, setGoal] = useState<IGoal>({});
     const { setGoal: setGoalContext } = useGoal();
     const navigate = useNavigate();
 
+    const secondStepValidationSchema = useMemo(
+        () => createSecondStepValidationSchema(goal.initialQuantity ?? 0, goal.initialDate ?? ""),
+        [goal.initialQuantity, goal.initialDate],
+    );
 
-    async function nextStep(
-        values: IGoalFormValuesFirstStep
-    ) {
-        console.log(values);
-        const newGoal: IGoal = {
+    function nextStep(values: IGoalFormValuesFirstStep) {
+        const initialQuantity = parseBrazilianCurrency(values.initialQuantity);
+        if (initialQuantity === undefined) return;
+
+        setGoal({
             initialDate: values.initialDate,
-            initialQuantity: values.initialQuantity,
-            growthRate: values.growthRate            
-        }
-        await setGoal(newGoal);
-        await setCurrentStep(2);
+            initialQuantity,
+            growthRate: values.growthRate,
+        });
+        setCurrentStep(2);
     }
 
-    function createPlan(
-        values: IGoalFormValuesSecondStep
-    ) {
-        console.log(values);
+    function createPlan(values: IGoalFormValuesSecondStep) {
+        const initialQuantity = goal.initialQuantity;
+        const finalQuantity = parseBrazilianCurrency(values.finalQuantity);
+        if (initialQuantity === undefined || finalQuantity === undefined) return;
 
-        const newGoal: IGoal = new Goal(
-            goal.initialQuantity?.toString() || "0.0",
-            values.finalQuantity?.toString() || "0.0",
+        const newGoal = new Goal(
+            initialQuantity.toString(),
+            finalQuantity.toString(),
             goal.initialDate,
             values.finalDate,
-            goal.growthRate
+            goal.growthRate,
         );
 
-        setGoal(newGoal); 
-        setGoalContext(newGoal); // Update the context with the new goal
+        setGoal(newGoal);
+        setGoalContext(newGoal);
         navigate("/resultados");
     }
 
@@ -83,126 +81,128 @@ const GoalInfo = () => {
                         <FormContainer>
                             <Formik<IGoalFormValuesFirstStep>
                                 initialValues={{
-                                    initialQuantity: 0.0,
-                                    initialDate: moment(new Date()).format("YYYY-MM"),
-                                    growthRate: 0
+                                    initialQuantity: "",
+                                    initialDate: getCurrentMonth(),
+                                    growthRate: 0,
                                 }}
                                 onSubmit={nextStep}
-                                validationSchema={firstStepValidationSchema}>
-                                {({ setFieldValue }) => (
-                                    <GoalForm className={currentStep == 1 ? "form-current-step" : "form-disabled-step"}>
+                                validationSchema={firstStepValidationSchema}
+                            >
+                                {({ errors, touched }) => (
+                                    <GoalForm
+                                        noValidate
+                                        className={currentStep === 1 ? "form-current-step" : "form-disabled-step"}
+                                    >
                                         <GoalFormBody>
-
-                                            <GoalFormFieldSet className={currentStep == 1 ? "current-step" : "disabled-step"}>
+                                            <GoalFormFieldSet>
                                                 <h2><b>I</b><br />Defina o quanto você tem e quando vai começar</h2>
-                                                <label htmlFor='initialQuantity'>
-                                                    Quanto você tem atualmente para a sua meta ?  <br /><b>Ex.: Digite 25.00 para R$ 25,00</b>
-                                                </label>
+
+                                                <label htmlFor="initialQuantity">Quanto você já tem guardado para esta meta?</label>
+                                                <CurrencyField id="initialQuantity" name="initialQuantity" disabled={currentStep !== 1} />
+
+                                                <label htmlFor="initialDate">Quando você vai começar a juntar dinheiro?</label>
                                                 <GoalFormField
-                                                    name="initialQuantity"
-                                                    id="initialQuantity"
-                                                    disabled={currentStep != 1}
-                                                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                                        const formattedValue = e.target.value.replace(",", ".");
-                                                        setFieldValue("initialQuantity", formattedValue);
-                                                    }} />
-                                                <ErrorMessage name='initialQuantity' component={ErrorText} />
+                                                    type="month"
+                                                    name="initialDate"
+                                                    id="initialDate"
+                                                    disabled={currentStep !== 1}
+                                                    className={touched.initialDate && errors.initialDate ? "has-error" : ""}
+                                                    aria-invalid={Boolean(touched.initialDate && errors.initialDate)}
+                                                    aria-describedby="initialDate-error"
+                                                />
+                                                <ErrorMessage name="initialDate">
+                                                    {(message) => <ErrorText id="initialDate-error" role="alert">{message}</ErrorText>}
+                                                </ErrorMessage>
 
-                                                <label htmlFor='initialDate'>
-                                                    Quando você vai começar a juntar dinheiro ?
-                                                </label>
-                                                <GoalFormField type="month" name="initialDate" id="initialDate" disabled={currentStep != 1} />
-                                                <ErrorMessage name='initialDate' component={ErrorText} />
-
-                                                <label htmlFor='growthRate'>
-                                                    Quanto você acha que seu dinheiro vai render em cada mês? <br /><b>Ex.: Digite 10 para 10% ao mês</b>
-                                                </label>
-                                                <GoalFormField name="growthRate" id="growthRate" disabled={currentStep != 1} />
-                                                <ErrorMessage name='growthRate' component={ErrorText} />
+                                                <label htmlFor="growthRate">Qual rendimento mensal você quer considerar?</label>
+                                                <GoalFormField
+                                                    type="number"
+                                                    name="growthRate"
+                                                    id="growthRate"
+                                                    min="0"
+                                                    max="100"
+                                                    step="0.1"
+                                                    inputMode="decimal"
+                                                    disabled={currentStep !== 1}
+                                                    className={touched.growthRate && errors.growthRate ? "has-error" : ""}
+                                                    aria-invalid={Boolean(touched.growthRate && errors.growthRate)}
+                                                    aria-describedby="growthRate-help growthRate-error"
+                                                />
+                                                <small id="growthRate-help">Informe uma taxa de 0% a 100% ao mês. Use 0% se não quiser considerar rendimento.</small>
+                                                <ErrorMessage name="growthRate">
+                                                    {(message) => <ErrorText id="growthRate-error" role="alert">{message}</ErrorText>}
+                                                </ErrorMessage>
                                             </GoalFormFieldSet>
-
                                         </GoalFormBody>
                                         <GoalFormFooter>
-
-                                            {currentStep == 1 && (
+                                            {currentStep === 1 && (
                                                 <GoalFormButton type="submit">
-                                                    Próximo passo <img src={RightIcon} alt="ícone de próximo passo" />
+                                                    Próximo passo <img src={RightIcon} alt="" />
                                                 </GoalFormButton>
                                             )}
-
                                         </GoalFormFooter>
                                     </GoalForm>
                                 )}
                             </Formik>
 
-                            <GoalFormDivider />
-
                             <Formik<IGoalFormValuesSecondStep>
                                 initialValues={{
-                                    finalQuantity: 0.0,
-                                    finalDate: moment(new Date()).format("YYYY-MM"),
+                                    finalQuantity: "",
+                                    finalDate: getCurrentMonth(),
                                 }}
                                 onSubmit={createPlan}
-                                validationSchema={secondStepValidationSchema}>
-                                {({ setFieldValue }) => (
-                                    <GoalForm className={currentStep == 2 ? "form-current-step" : "form-disabled-step"}>
+                                validationSchema={secondStepValidationSchema}
+                            >
+                                {({ errors, touched }) => (
+                                    <GoalForm
+                                        noValidate
+                                        className={currentStep === 2 ? "form-current-step" : "form-disabled-step"}
+                                    >
                                         <GoalFormBody>
+                                            <GoalFormFieldSet>
+                                                <h2><b>II</b><br />Defina o quanto você quer e quando quer alcançar</h2>
 
-                                            <GoalFormFieldSet className={currentStep == 2 ? "current-step" : "disabled-step"}>
-                                                <h2><b>II</b><br />Defina o quanto você quer e quando você quer</h2>
-                                                <label htmlFor='finalQuantity'>
-                                                    Quanto dinheiro você precisa para a sua meta ?
-                                                </label>
+                                                <label htmlFor="finalQuantity">Qual valor você quer alcançar?</label>
+                                                <CurrencyField id="finalQuantity" name="finalQuantity" disabled={currentStep !== 2} />
+
+                                                <label htmlFor="finalDate">Em que mês você quer alcançar esse valor?</label>
                                                 <GoalFormField
-                                                    name="finalQuantity"
-                                                    id="finalQuantity"
-                                                    disabled={currentStep != 2}
-                                                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                                                        const formattedValue = e.target.value.replace(",", ".");
-                                                        setFieldValue("finalQuantity", formattedValue);
-                                                    }} />
-                                                <ErrorMessage name='finalQuantity' component={ErrorText} />
-
-                                                <label htmlFor='finalDate'>
-                                                    Quando você quer alcançar esta quantia ?
-                                                </label>
-                                                <GoalFormField type="month" name="finalDate" id="finalDate" disabled={currentStep != 2} />
-                                                <ErrorMessage name='finalDate' component={ErrorText} />
+                                                    type="month"
+                                                    name="finalDate"
+                                                    id="finalDate"
+                                                    disabled={currentStep !== 2}
+                                                    className={touched.finalDate && errors.finalDate ? "has-error" : ""}
+                                                    aria-invalid={Boolean(touched.finalDate && errors.finalDate)}
+                                                    aria-describedby="finalDate-error"
+                                                />
+                                                <ErrorMessage name="finalDate">
+                                                    {(message) => <ErrorText id="finalDate-error" role="alert">{message}</ErrorText>}
+                                                </ErrorMessage>
                                             </GoalFormFieldSet>
-
                                         </GoalFormBody>
                                         <GoalFormFooter>
-
-                                            {currentStep == 2 && (
+                                            {currentStep === 2 && (
                                                 <>
                                                     <GoalFormSecondaryButton onClick={() => setCurrentStep(1)} type="button">
-                                                        <img src={LeftIcon} alt="ícone de voltar" />
+                                                        <img src={LeftIcon} alt="" />
                                                         Voltar
                                                     </GoalFormSecondaryButton>
-
-
                                                     <GoalFormButton type="submit">
-                                                        Calcular planejamento <img src={NoteIcon} alt="ícone de calcular a meta" />
+                                                        Calcular planejamento <img src={NoteIcon} alt="" />
                                                     </GoalFormButton>
-
-
                                                 </>
-
                                             )}
-
                                         </GoalFormFooter>
                                     </GoalForm>
                                 )}
                             </Formik>
                         </FormContainer>
-
                     </InfoBox>
                 </GoalInfoContent>
             </GoalInfoContainer>
             <Footer />
         </>
-    )
-}
-
+    );
+};
 
 export default GoalInfo;

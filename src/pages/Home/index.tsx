@@ -1,8 +1,8 @@
 import Header from "../../components/Header"
 import NoteIcon from "../../assets/icons/note-edit.svg";
-import ReadingDoodle from "../../assets/images/reading-doodle.svg";
-import SitReadingDoodle from "../../assets/images/sit-reading-doodle.svg";
-import SprintingDoodle from "../../assets/images/sprinting-doodle.svg"
+import FirstStepImage from "../../assets/images/new/frist-step-where-i-am.png";
+import SecondStepImage from "../../assets/images/new/second-step-where-i-go.png";
+import ThirdStepImage from "../../assets/images/new/third-step-have-a-goal.png";
 import {
     Banner,
     BannerAction,
@@ -20,6 +20,8 @@ import {
     HomeContent
 } from "./styles";
 import Footer from "../../components/Footer";
+import { blogPosts, getBlogPostPath } from "../../data/blogPosts";
+import { BlogHomeCard, BlogHomeCardBody, BlogHomeGrid, BlogHomeLink, BlogHomeSection, BlogHomeTitle } from "./styles";
 
 const Home = () => {
     return (
@@ -48,7 +50,7 @@ const Home = () => {
                         <ExplanationCardsSection>
                             <ExplanationCard className="primary">
                                 <CardImageContainer>
-                                    <img src={ReadingDoodle} alt="ilustração de pessoa lendo" />
+                                    <img src={FirstStepImage} alt="Pessoa segurando uma moeda ao lado de um calendário e um cofrinho" />
                                 </CardImageContainer>
                                 <CardTitleSection>
                                     <h2>
@@ -63,7 +65,7 @@ const Home = () => {
 
                             <ExplanationCard className="secondary">
                                 <CardImageContainer>
-                                    <img src={SitReadingDoodle} alt="ilustração de pessoa lendo sentada" />
+                                    <img src={SecondStepImage} alt="Pessoa anotando um plano com uma calculadora e moedas" />
                                 </CardImageContainer>
                                 <CardTitleSection>
                                     <h2>
@@ -77,7 +79,7 @@ const Home = () => {
                             </ExplanationCard>
                             <ExplanationCard className="tertiary">
                                 <CardImageContainer>
-                                    <img src={SprintingDoodle} alt="ilustração de pessoa correndo" />
+                                    <img src={ThirdStepImage} alt="Pessoa visualizando um pote cheio de moedas e um calendário com uma meta" />
                                 </CardImageContainer>
                                 <CardTitleSection>
                                     <h2>
@@ -91,6 +93,24 @@ const Home = () => {
                             </ExplanationCard>
                         </ExplanationCardsSection>
                     </Explanation>
+                    <BlogHomeSection aria-labelledby="home-blog-title">
+                        <BlogHomeTitle id="home-blog-title">Do nosso blog</BlogHomeTitle>
+                        <BlogHomeGrid>
+                            {blogPosts.map((post) => (
+                                <BlogHomeCard key={post.slug}>
+                                    {post.coverImage && (
+                                        <img src={post.coverImage} alt={post.coverAlt ?? ""} width={1536} height={1024} />
+                                    )}
+                                    <BlogHomeCardBody>
+                                        <h3>{post.title}</h3>
+                                        <p>{post.summary}</p>
+                                        <BlogHomeLink to={getBlogPostPath(post)}>Ler artigo</BlogHomeLink>
+                                    </BlogHomeCardBody>
+                                </BlogHomeCard>
+                            ))}
+                        </BlogHomeGrid>
+                        <BlogHomeLink className="all-posts-link" to="/blog">Ver todos os artigos</BlogHomeLink>
+                    </BlogHomeSection>
                 </HomeContent>
             </HomeContainer>
             <Footer/>

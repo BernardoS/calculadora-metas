@@ -16,9 +16,6 @@ const Footer = () => {
                     <p>
                         Desenvolvido por <a href="https://github.com/BernardoS" >BernardoS</a>
                     </p>
-                    <p>
-                        Artes disponíveis em <a href="https://opendoodles.com" >opendoodles.com</a>
-                    </p>
                 </InfoSection>
                 <LogoSection>
                     <img src={HeaderMobileLogo} aria-label="Calculadora de Metas" />
