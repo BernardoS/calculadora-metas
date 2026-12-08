@@ -109,6 +109,7 @@ const BlogArticle = ({ post }: BlogArticleProps) => {
         setMeta("og:title", post.title, true);
         setMeta("og:description", post.description, true);
         setMeta("og:type", "article", true);
+        setMeta("og:url", getBlogPostCanonicalUrl(post), true);
 
         let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
         if (!canonical) {
@@ -124,6 +125,7 @@ const BlogArticle = ({ post }: BlogArticleProps) => {
             document.head.querySelector('meta[property="og:title"]')?.remove();
             document.head.querySelector('meta[property="og:description"]')?.remove();
             document.head.querySelector('meta[property="og:type"]')?.remove();
+            document.head.querySelector('meta[property="og:url"]')?.remove();
             document.head.querySelector('link[rel="canonical"]')?.remove();
         };
     }, [post]);

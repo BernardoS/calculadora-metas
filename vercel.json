@@ -1,6 +1,10 @@
 {
     "rewrites": [
       {
+        "source": "/blog/como-eu-planejo-minhas-metas-financeiras",
+        "destination": "/blog/como-eu-planejo-minhas-metas-financeiras/index.html"
+      },
+      {
         "source": "/(.*)",
         "destination": "/"
       }
