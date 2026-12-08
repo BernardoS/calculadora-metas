@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import Footer from "../../components/Footer";
 import Header from "../../components/Header";
-import { blogPosts, getBlogPostPath } from "../../data/blogPosts";
+import { blogPosts, CANONICAL_ORIGIN, getBlogPostPath } from "../../data/blogPosts";
 import { BlogContent, BlogPageContainer, BlogPostCard, BlogPostCardBody, BlogPostLink, BlogPostList } from "./styles";
 
 const Blog = () => {
@@ -23,7 +23,7 @@ const Blog = () => {
             canonical.rel = "canonical";
             document.head.appendChild(canonical);
         }
-        canonical.href = "https://calculadorametas.com.br/blog";
+        canonical.href = `${CANONICAL_ORIGIN}/blog`;
 
         return () => {
             document.title = "Calculadora de Metas";

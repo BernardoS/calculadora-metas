@@ -12,6 +12,8 @@ export interface BlogPost {
     coverAlt?: string;
 }
 
+export const CANONICAL_ORIGIN = "https://www.calculadorametas.com.br";
+
 export const blogPosts: BlogPost[] = [
     {
         slug: "como-eu-planejo-minhas-metas-financeiras",
@@ -28,4 +30,4 @@ export const findBlogPost = (slug: string | undefined) => blogPosts.find((post) 
 
 export const getBlogPostPath = (post: BlogPost) => `/blog/${post.slug}`;
 
-export const getBlogPostCanonicalUrl = (post: BlogPost) => `https://calculadorametas.com.br${getBlogPostPath(post)}`;
+export const getBlogPostCanonicalUrl = (post: BlogPost) => `${CANONICAL_ORIGIN}${getBlogPostPath(post)}`;
