@@ -1,12 +1,26 @@
 {
-    "rewrites": [
-      {
-        "source": "/blog/como-eu-planejo-minhas-metas-financeiras",
-        "destination": "/blog/como-eu-planejo-minhas-metas-financeiras/index.html"
-      },
-      {
-        "source": "/(.*)",
-        "destination": "/"
-      }
-    ]
-  }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "calculadorametas.com.br"
+        }
+      ],
+      "destination": "https://www.calculadorametas.com.br/:path*",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/blog/como-eu-planejo-minhas-metas-financeiras",
+      "destination": "/blog/como-eu-planejo-minhas-metas-financeiras/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}
